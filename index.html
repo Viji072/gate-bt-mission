@@ -1,3 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Personal offline-first GATE Biotechnology preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>GATE BT Mission 2028</title>
+<style>
+:root{--bg:#0b1512;--panel:#14231e;--panel2:#1b3028;--text:#f1f6f2;--muted:#a9b9af;--green:#72d6a0;--line:#2b4539;--gold:#f3ca75;--red:#ff9b91}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f 0,#0b1512 280px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1c4433,#183026);border:1px solid #315c45;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b8e9cb;font-weight:800;text-transform:uppercase}.hero h1{font-size:26px;line-height:1.12;margin:8px 0}.hero p{color:#d2e5d8;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:16px;margin:5px 0 8px}
+.progress{height:8px;background:#263b31;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.task label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.task input{width:20px;height:20px;accent-color:#72d6a0;flex:0 0 auto;margin-top:1px}
+.task small{display:block;color:var(--muted);font-size:12px;margin:5px 0 0 30px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#092016;font-weight:800;cursor:pointer}
+button.secondary{background:#263d32;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{background:#20362c;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+textarea,input[type=text],input[type=number]{width:100%;background:#0e1b16;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1a15ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navin button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px}.navin button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}.daytitle{font-size:21px;line-height:1.2}.date{color:var(--muted);font-size:12px}
+.note{background:#302a19;border:1px solid #63522c;color:#f6dfaa;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}
+.smallbtn{padding:8px 10px;font-size:12px}.listitem{border-top:1px solid var(--line);padding:10px 0}.listitem:first-child{border-top:0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">🧬 GATE BT Mission</div><div class="sub">Your personal preparation command centre</div></div><div class="pill">2028 TARGET</div></header>
+
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">Your mission · 2027</div><h1>One focused day at a time.</h1><p>Learn the concept. Solve questions. Recall without notes. Improve from every mistake.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="doneCount">0</div><div class="lab">Days completed</div></div>
+  <div class="stat"><div class="num" id="streakCount">0</div><div class="lab">Current streak</div></div>
+  <div class="stat"><div class="num" id="percentCount">0%</div><div class="lab">Year progress</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's mission</h2><span class="date" id="todayDate"></span></div>
+  <div class="daytitle" id="todayTopic">Loading…</div><div class="muted" id="todayPhase" style="font-size:12px;margin-top:5px"></div>
+  <div class="progress"><div class="bar" id="todayBar"></div></div>
+  <div class="muted" id="todayStatus" style="font-size:12px">0 of 3 tasks completed</div>
+  <div class="controls" style="margin-top:13px"><button onclick="openDay(todayIndex())">Open today's tasks</button><button class="secondary" onclick="showView('plan')">View 365 days</button></div>
+ </div>
+ <div class="card"><h2>Daily 2-hour structure</h2>
+  <div class="listitem"><b>45 min · Concept learning</b><div class="muted">Understand one topic; make a concise note.</div></div>
+  <div class="listitem"><b>35 min · Question practice</b><div class="muted">Solve 10–15 questions or 5–8 numericals.</div></div>
+  <div class="listitem"><b>20 min · Active recall</b><div class="muted">Close notes and explain the concept.</div></div>
+  <div class="listitem"><b>20 min · Error log + revision</b><div class="muted">Record mistakes and revisit weak points.</div></div>
+ </div>
+ <div class="note">Busy clinic day? Do the minimum: 20 minutes of recall + 10 questions. Keep the habit alive; catch up thoughtfully rather than doubling the next day.</div>
+</section>
+
+<section id="plan" class="view">
+ <div class="card"><h2>365-day study plan</h2><div class="muted" style="font-size:12px;margin-bottom:12px">Choose a day to open its tasks. Completed tasks are saved on this device.</div>
+  <div class="controls"><select id="monthSelect" onchange="renderPlan()"></select><select id="phaseSelect" onchange="renderPlan()"><option value="">All phases</option></select></div>
+  <div id="planList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="card"><h2>Your progress</h2><div class="row"><span class="muted">Completed days</span><b id="progressDays">0 / 365</b></div><div class="progress"><div class="bar" id="overallBar"></div></div><div class="muted" id="progressText" style="font-size:12px"></div></div>
+ <div class="card"><h2>Record a test score</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Track topic tests and mocks. Record your score and what needs work.</div>
+  <input id="testName" type="text" placeholder="Test name (e.g. Biochemistry weekly test)">
+  <div class="controls" style="margin-top:8px"><input id="testScore" type="number" min="0" placeholder="Score" style="width:100px"><input id="testOutOf" type="number" min="1" placeholder="Out of" style="width:100px"><button onclick="addTest()">Save score</button></div>
+  <div id="testList" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><h2>Study consistency</h2><div id="monthlyStats" class="muted" style="font-size:13px"></div></div>
+</section>
+
+<section id="errors" class="view">
+ <div class="card"><h2>Error notebook</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Every mistake is a clue. Record the question, why you missed it, and the correction.</div>
+  <input id="errTopic" type="text" placeholder="Topic">
+  <select id="errType" style="width:100%;margin-top:8px"><option>Concept gap</option><option>Formula gap</option><option>Calculation error</option><option>Misread question</option><option>Guessed answer</option><option>Time pressure</option></select>
+  <textarea id="errNote" rows="3" placeholder="What went wrong? What is the correct idea?" style="margin-top:8px"></textarea>
+  <button onclick="addError()" style="margin-top:8px">Add to error notebook</button>
+  <div id="errorList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><h2>Backup your data</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Your progress is stored locally. Export a backup regularly, especially before changing phones or clearing browser data.</div>
+  <div class="controls"><button onclick="exportData()">Export backup</button><label class="secondary" style="padding:10px 12px;border-radius:12px;cursor:pointer">Import backup<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="ghost" onclick="resetData()">Reset data</button></div>
+ </div>
+</section>
+<footer>Personal study tool · Offline-ready after installation · GATE BT 2028</footer>
+</div>
+<nav><div class="navin">
+<button id="nav-home" class="active" onclick="showView('home')">⌂<br>Today</button>
+<button id="nav-plan" onclick="showView('plan')">▦<br>365 days</button>
+<button id="nav-progress" onclick="showView('progress')">◔<br>Progress</button>
+<button id="nav-errors" onclick="showView('errors')">✎<br>Error log</button>
+</div></nav>
+
+<div id="dayModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:18px">
+ <div style="max-width:650px;margin:30px auto;background:#14231e;border:1px solid #345243;border-radius:20px;padding:18px">
+  <div class="row"><span class="pill" id="modalDay">DAY</span><button class="secondary smallbtn" onclick="closeDay()">Close</button></div>
+  <div class="date" id="modalDate" style="margin-top:12px"></div><h2 id="modalTopic" style="font-size:22px;margin:6px 0"></h2><div class="muted" id="modalPhase" style="font-size:12px"></div>
+  <div id="modalTasks" style="margin-top:12px"></div>
+  <div class="controls" style="margin-top:16px"><button class="secondary" onclick="changeDay(-1)">← Previous</button><button onclick="changeDay(1)">Next day →</button></div>
+ </div>
+</div>
+<script>
+const PLAN = [{"day": 1, "date": "2027-01-01", "phase": "Foundation: chemistry", "topic": "Atoms, elements, compounds and symbols", "learn": "Learn: Atoms, elements, compounds and symbols. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 2, "date": "2027-01-02", "phase": "Foundation: chemistry", "topic": "Protons, neutrons, electrons; atomic number and mass", "learn": "Learn: Protons, neutrons, electrons; atomic number and mass. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 3, "date": "2027-01-03", "phase": "Foundation: chemistry", "topic": "Ions, valency and chemical bonding", "learn": "Learn: Ions, valency and chemical bonding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 4, "date": "2027-01-04", "phase": "Foundation: chemistry", "topic": "Writing and balancing simple chemical equations", "learn": "Learn: Writing and balancing simple chemical equations. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 5, "date": "2027-01-05", "phase": "Foundation: chemistry", "topic": "Moles, molar mass and concentration", "learn": "Learn: Moles, molar mass and concentration. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 6, "date": "2027-01-06", "phase": "Foundation: chemistry", "topic": "Acids, bases, pH and buffers", "learn": "Learn: Acids, bases, pH and buffers. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 7, "date": "2027-01-07", "phase": "Foundation: chemistry", "topic": "Weekly test + revision: Foundation: chemistry", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 8, "date": "2027-01-08", "phase": "Foundation: biology + maths", "topic": "Water, polarity and hydrogen bonds", "learn": "Learn: Water, polarity and hydrogen bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 9, "date": "2027-01-09", "phase": "Foundation: biology + maths", "topic": "Cell basics: prokaryote vs eukaryote", "learn": "Learn: Cell basics: prokaryote vs eukaryote. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 10, "date": "2027-01-10", "phase": "Foundation: biology + maths", "topic": "Organelles and their functions", "learn": "Learn: Organelles and their functions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 11, "date": "2027-01-11", "phase": "Foundation: biology + maths", "topic": "Scientific notation, units and conversions", "learn": "Learn: Scientific notation, units and conversions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 12, "date": "2027-01-12", "phase": "Foundation: biology + maths", "topic": "Ratios, percentages and logarithms", "learn": "Learn: Ratios, percentages and logarithms. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 13, "date": "2027-01-13", "phase": "Foundation: biology + maths", "topic": "Graphs, variables and experimental controls", "learn": "Learn: Graphs, variables and experimental controls. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 14, "date": "2027-01-14", "phase": "Foundation: biology + maths", "topic": "Weekly test + revision: Foundation: biology + maths", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 15, "date": "2027-01-15", "phase": "Biomolecules I", "topic": "Carbohydrates: monosaccharides and bonds", "learn": "Learn: Carbohydrates: monosaccharides and bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 16, "date": "2027-01-16", "phase": "Biomolecules I", "topic": "Disaccharides and polysaccharides", "learn": "Learn: Disaccharides and polysaccharides. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 17, "date": "2027-01-17", "phase": "Biomolecules I", "topic": "Lipids: fatty acids, triglycerides and phospholipids", "learn": "Learn: Lipids: fatty acids, triglycerides and phospholipids. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 18, "date": "2027-01-18", "phase": "Biomolecules I", "topic": "Amino acids: structure and properties", "learn": "Learn: Amino acids: structure and properties. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 19, "date": "2027-01-19", "phase": "Biomolecules I", "topic": "Protein structure: primary to quaternary", "learn": "Learn: Protein structure: primary to quaternary. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 20, "date": "2027-01-20", "phase": "Biomolecules I", "topic": "Nucleotides, DNA and RNA structure", "learn": "Learn: Nucleotides, DNA and RNA structure. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 21, "date": "2027-01-21", "phase": "Biomolecules I", "topic": "Weekly test + revision: Biomolecules I", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 22, "date": "2027-01-22", "phase": "Biomolecules II", "topic": "Protein folding, denaturation and misfolding", "learn": "Learn: Protein folding, denaturation and misfolding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 23, "date": "2027-01-23", "phase": "<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Personal offline-first GATE Biotechnology preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>GATE BT Mission 2028</title>
+<style>
+:root{--bg:#0b1512;--panel:#14231e;--panel2:#1b3028;--text:#f1f6f2;--muted:#a9b9af;--green:#72d6a0;--line:#2b4539;--gold:#f3ca75;--red:#ff9b91}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f 0,#0b1512 280px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1c4433,#183026);border:1px solid #315c45;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b8e9cb;font-weight:800;text-transform:uppercase}.hero h1{font-size:26px;line-height:1.12;margin:8px 0}.hero p{color:#d2e5d8;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:16px;margin:5px 0 8px}
+.progress{height:8px;background:#263b31;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.task label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.task input{width:20px;height:20px;accent-color:#72d6a0;flex:0 0 auto;margin-top:1px}
+.task small{display:block;color:var(--muted);font-size:12px;margin:5px 0 0 30px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#092016;font-weight:800;cursor:pointer}
+button.secondary{background:#263d32;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{background:#20362c;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+textarea,input[type=text],input[type=number]{width:100%;background:#0e1b16;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1a15ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navin button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px}.navin button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}.daytitle{font-size:21px;line-height:1.2}.date{color:var(--muted);font-size:12px}
+.note{background:#302a19;border:1px solid #63522c;color:#f6dfaa;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}
+.smallbtn{padding:8px 10px;font-size:12px}.listitem{border-top:1px solid var(--line);padding:10px 0}.listitem:first-child{border-top:0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">🧬 GATE BT Mission</div><div class="sub">Your personal preparation command centre</div></div><div class="pill">2028 TARGET</div></header>
+
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">Your mission · 2027</div><h1>One focused day at a time.</h1><p>Learn the concept. Solve questions. Recall without notes. Improve from every mistake.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="doneCount">0</div><div class="lab">Days completed</div></div>
+  <div class="stat"><div class="num" id="streakCount">0</div><div class="lab">Current streak</div></div>
+  <div class="stat"><div class="num" id="percentCount">0%</div><div class="lab">Year progress</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's mission</h2><span class="date" id="todayDate"></span></div>
+  <div class="daytitle" id="todayTopic">Loading…</div><div class="muted" id="todayPhase" style="font-size:12px;margin-top:5px"></div>
+  <div class="progress"><div class="bar" id="todayBar"></div></div>
+  <div class="muted" id="todayStatus" style="font-size:12px">0 of 3 tasks completed</div>
+  <div class="controls" style="margin-top:13px"><button onclick="openDay(todayIndex())">Open today's tasks</button><button class="secondary" onclick="showView('plan')">View 365 days</button></div>
+ </div>
+ <div class="card"><h2>Daily 2-hour structure</h2>
+  <div class="listitem"><b>45 min · Concept learning</b><div class="muted">Understand one topic; make a concise note.</div></div>
+  <div class="listitem"><b>35 min · Question practice</b><div class="muted">Solve 10–15 questions or 5–8 numericals.</div></div>
+  <div class="listitem"><b>20 min · Active recall</b><div class="muted">Close notes and explain the concept.</div></div>
+  <div class="listitem"><b>20 min · Error log + revision</b><div class="muted">Record mistakes and revisit weak points.</div></div>
+ </div>
+ <div class="note">Busy clinic day? Do the minimum: 20 minutes of recall + 10 questions. Keep the habit alive; catch up thoughtfully rather than doubling the next day.</div>
+</section>
+
+<section id="plan" class="view">
+ <div class="card"><h2>365-day study plan</h2><div class="muted" style="font-size:12px;margin-bottom:12px">Choose a day to open its tasks. Completed tasks are saved on this device.</div>
+  <div class="controls"><select id="monthSelect" onchange="renderPlan()"></select><select id="phaseSelect" onchange="renderPlan()"><option value="">All phases</option></select></div>
+  <div id="planList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="card"><h2>Your progress</h2><div class="row"><span class="muted">Completed days</span><b id="progressDays">0 / 365</b></div><div class="progress"><div class="bar" id="overallBar"></div></div><div class="muted" id="progressText" style="font-size:12px"></div></div>
+ <div class="card"><h2>Record a test score</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Track topic tests and mocks. Record your score and what needs work.</div>
+  <input id="testName" type="text" placeholder="Test name (e.g. Biochemistry weekly test)">
+  <div class="controls" style="margin-top:8px"><input id="testScore" type="number" min="0" placeholder="Score" style="width:100px"><input id="testOutOf" type="number" min="1" placeholder="Out of" style="width:100px"><button onclick="addTest()">Save score</button></div>
+  <div id="testList" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><h2>Study consistency</h2><div id="monthlyStats" class="muted" style="font-size:13px"></div></div>
+</section>
+
+<section id="errors" class="view">
+ <div class="card"><h2>Error notebook</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Every mistake is a clue. Record the question, why you missed it, and the correction.</div>
+  <input id="errTopic" type="text" placeholder="Topic">
+  <select id="errType" style="width:100%;margin-top:8px"><option>Concept gap</option><option>Formula gap</option><option>Calculation error</option><option>Misread question</option><option>Guessed answer</option><option>Time pressure</option></select>
+  <textarea id="errNote" rows="3" placeholder="What went wrong? What is the correct idea?" style="margin-top:8px"></textarea>
+  <button onclick="addError()" style="margin-top:8px">Add to error notebook</button>
+  <div id="errorList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><h2>Backup your data</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Your progress is stored locally. Export a backup regularly, especially before changing phones or clearing browser data.</div>
+  <div class="controls"><button onclick="exportData()">Export backup</button><label class="secondary" style="padding:10px 12px;border-radius:12px;cursor:pointer">Import backup<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="ghost" onclick="resetData()">Reset data</button></div>
+ </div>
+</section>
+<footer>Personal study tool · Offline-ready after installation · GATE BT 2028</footer>
+</div>
+<nav><div class="navin">
+<button id="nav-home" class="active" onclick="showView('home')">⌂<br>Today</button>
+<button id="nav-plan" onclick="showView('plan')">▦<br>365 days</button>
+<button id="nav-progress" onclick="showView('progress')">◔<br>Progress</button>
+<button id="nav-errors" onclick="showView('errors')">✎<br>Error log</button>
+</div></nav>
+
+<div id="dayModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:18px">
+ <div style="max-width:650px;margin:30px auto;background:#14231e;border:1px solid #345243;border-radius:20px;padding:18px">
+  <div class="row"><span class="pill" id="modalDay">DAY</span><button class="secondary smallbtn" onclick="closeDay()">Close</button></div>
+  <div class="date" id="modalDate" style="margin-top:12px"></div><h2 id="modalTopic" style="font-size:22px;margin:6px 0"></h2><div class="muted" id="modalPhase" style="font-size:12px"></div>
+  <div id="modalTasks" style="margin-top:12px"></div>
+  <div class="controls" style="margin-top:16px"><button class="secondary" onclick="changeDay(-1)">← Previous</button><button onclick="changeDay(1)">Next day →</button></div>
+ </div>
+</div>
+<script>
+const PLAN = [{"day": 1, "date": "2027-01-01", "phase": "Foundation: chemistry", "topic": "Atoms, elements, compounds and symbols", "learn": "Learn: Atoms, elements, compounds and symbols. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 2, "date": "2027-01-02", "phase": "Foundation: chemistry", "topic": "Protons, neutrons, electrons; atomic number and mass", "learn": "Learn: Protons, neutrons, electrons; atomic number and mass. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 3, "date": "2027-01-03", "phase": "Foundation: chemistry", "topic": "Ions, valency and chemical bonding", "learn": "Learn: Ions, valency and chemical bonding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 4, "date": "2027-01-04", "phase": "Foundation: chemistry", "topic": "Writing and balancing simple chemical equations", "learn": "Learn: Writing and balancing simple chemical equations. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 5, "date": "2027-01-05", "phase": "Foundation: chemistry", "topic": "Moles, molar mass and concentration", "learn": "Learn: Moles, molar mass and concentration. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 6, "date": "2027-01-06", "phase": "Foundation: chemistry", "topic": "Acids, bases, pH and buffers", "learn": "Learn: Acids, bases, pH and buffers. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 7, "date": "2027-01-07", "phase": "Foundation: chemistry", "topic": "Weekly test + revision: Foundation: chemistry", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 8, "date": "2027-01-08", "phase": "Foundation: biology + maths", "topic": "Water, polarity and hydrogen bonds", "learn": "Learn: Water, polarity and hydrogen bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 9, "date": "2027-01-09", "phase": "Foundation: biology + maths", "topic": "Cell basics: prokaryote vs eukaryote", "learn": "Learn: Cell basics: prokaryote vs eukaryote. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 10, "date": "2027-01-10", "phase": "Foundation: biology + maths", "topic": "Organelles and their functions", "learn": "Learn: Organelles and their functions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 11, "date": "2027-01-11", "phase": "Foundation: biology + maths", "topic": "Scientific notation, units and conversions", "learn": "Learn: Scientific notation, units and conversions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 12, "date": "2027-01-12", "phase": "Foundation: biology + maths", "topic": "Ratios, percentages and logarithms", "learn": "Learn: Ratios, percentages and logarithms. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 13, "date": "2027-01-13", "phase": "Foundation: biology + maths", "topic": "Graphs, variables and experimental controls", "learn": "Learn: Graphs, variables and experimental controls. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 14, "date": "2027-01-14", "phase": "Foundation: biology + maths", "topic": "Weekly test + revision: Foundation: biology + maths", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 15, "date": "2027-01-15", "phase": "Biomolecules I", "topic": "Carbohydrates: monosaccharides and bonds", "learn": "Learn: Carbohydrates: monosaccharides and bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 16, "date": "2027-01-16", "phase": "Biomolecules I", "topic": "Disaccharides and polysaccharides", "learn": "Learn: Disaccharides and polysaccharides. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 17, "date": "2027-01-17", "phase": "Biomolecules I", "topic": "Lipids: fatty acids, triglycerides and phospholipids", "learn": "Learn: Lipids: fatty acids, triglycerides and phospholipids. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 18, "date": "2027-01-18", "phase": "Biomolecules I", "topic": "Amino acids: structure and properties", "learn": "Learn: Amino acids: structure and properties. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 19, "date": "2027-01-19", "phase": "Biomolecules I", "topic": "Protein structure: primary to quaternary", "learn": "Learn: Protein structure: primary to quaternary. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 20, "date": "2027-01-20", "phase": "Biomolecules I", "topic": "Nucleotides, DNA and RNA structure", "learn": "Learn: Nucleotides, DNA and RNA structure. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 21, "date": "2027-01-21", "phase": "Biomolecules I", "topic": "Weekly test + revision: Biomolecules I", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 22, "date": "2027-01-22", "phase": "Biomolecules II", "topic": "Protein folding, denaturation and misfolding", "learn": "Learn: Protein folding, denaturation and misfolding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 23, "date": "2027-01-23", "phase": "<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Personal offline-first GATE Biotechnology preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>GATE BT Mission 2028</title>
+<style>
+:root{--bg:#0b1512;--panel:#14231e;--panel2:#1b3028;--text:#f1f6f2;--muted:#a9b9af;--green:#72d6a0;--line:#2b4539;--gold:#f3ca75;--red:#ff9b91}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f 0,#0b1512 280px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1c4433,#183026);border:1px solid #315c45;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b8e9cb;font-weight:800;text-transform:uppercase}.hero h1{font-size:26px;line-height:1.12;margin:8px 0}.hero p{color:#d2e5d8;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:16px;margin:5px 0 8px}
+.progress{height:8px;background:#263b31;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.task label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.task input{width:20px;height:20px;accent-color:#72d6a0;flex:0 0 auto;margin-top:1px}
+.task small{display:block;color:var(--muted);font-size:12px;margin:5px 0 0 30px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#092016;font-weight:800;cursor:pointer}
+button.secondary{background:#263d32;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{background:#20362c;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+textarea,input[type=text],input[type=number]{width:100%;background:#0e1b16;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1a15ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navin button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px}.navin button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}.daytitle{font-size:21px;line-height:1.2}.date{color:var(--muted);font-size:12px}
+.note{background:#302a19;border:1px solid #63522c;color:#f6dfaa;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}
+.smallbtn{padding:8px 10px;font-size:12px}.listitem{border-top:1px solid var(--line);padding:10px 0}.listitem:first-child{border-top:0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">🧬 GATE BT Mission</div><div class="sub">Your personal preparation command centre</div></div><div class="pill">2028 TARGET</div></header>
+
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">Your mission · 2027</div><h1>One focused day at a time.</h1><p>Learn the concept. Solve questions. Recall without notes. Improve from every mistake.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="doneCount">0</div><div class="lab">Days completed</div></div>
+  <div class="stat"><div class="num" id="streakCount">0</div><div class="lab">Current streak</div></div>
+  <div class="stat"><div class="num" id="percentCount">0%</div><div class="lab">Year progress</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's mission</h2><span class="date" id="todayDate"></span></div>
+  <div class="daytitle" id="todayTopic">Loading…</div><div class="muted" id="todayPhase" style="font-size:12px;margin-top:5px"></div>
+  <div class="progress"><div class="bar" id="todayBar"></div></div>
+  <div class="muted" id="todayStatus" style="font-size:12px">0 of 3 tasks completed</div>
+  <div class="controls" style="margin-top:13px"><button onclick="openDay(todayIndex())">Open today's tasks</button><button class="secondary" onclick="showView('plan')">View 365 days</button></div>
+ </div>
+ <div class="card"><h2>Daily 2-hour structure</h2>
+  <div class="listitem"><b>45 min · Concept learning</b><div class="muted">Understand one topic; make a concise note.</div></div>
+  <div class="listitem"><b>35 min · Question practice</b><div class="muted">Solve 10–15 questions or 5–8 numericals.</div></div>
+  <div class="listitem"><b>20 min · Active recall</b><div class="muted">Close notes and explain the concept.</div></div>
+  <div class="listitem"><b>20 min · Error log + revision</b><div class="muted">Record mistakes and revisit weak points.</div></div>
+ </div>
+ <div class="note">Busy clinic day? Do the minimum: 20 minutes of recall + 10 questions. Keep the habit alive; catch up thoughtfully rather than doubling the next day.</div>
+</section>
+
+<section id="plan" class="view">
+ <div class="card"><h2>365-day study plan</h2><div class="muted" style="font-size:12px;margin-bottom:12px">Choose a day to open its tasks. Completed tasks are saved on this device.</div>
+  <div class="controls"><select id="monthSelect" onchange="renderPlan()"></select><select id="phaseSelect" onchange="renderPlan()"><option value="">All phases</option></select></div>
+  <div id="planList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="card"><h2>Your progress</h2><div class="row"><span class="muted">Completed days</span><b id="progressDays">0 / 365</b></div><div class="progress"><div class="bar" id="overallBar"></div></div><div class="muted" id="progressText" style="font-size:12px"></div></div>
+ <div class="card"><h2>Record a test score</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Track topic tests and mocks. Record your score and what needs work.</div>
+  <input id="testName" type="text" placeholder="Test name (e.g. Biochemistry weekly test)">
+  <div class="controls" style="margin-top:8px"><input id="testScore" type="number" min="0" placeholder="Score" style="width:100px"><input id="testOutOf" type="number" min="1" placeholder="Out of" style="width:100px"><button onclick="addTest()">Save score</button></div>
+  <div id="testList" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><h2>Study consistency</h2><div id="monthlyStats" class="muted" style="font-size:13px"></div></div>
+</section>
+
+<section id="errors" class="view">
+ <div class="card"><h2>Error notebook</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Every mistake is a clue. Record the question, why you missed it, and the correction.</div>
+  <input id="errTopic" type="text" placeholder="Topic">
+  <select id="errType" style="width:100%;margin-top:8px"><option>Concept gap</option><option>Formula gap</option><option>Calculation error</option><option>Misread question</option><option>Guessed answer</option><option>Time pressure</option></select>
+  <textarea id="errNote" rows="3" placeholder="What went wrong? What is the correct idea?" style="margin-top:8px"></textarea>
+  <button onclick="addError()" style="margin-top:8px">Add to error notebook</button>
+  <div id="errorList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><h2>Backup your data</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Your progress is stored locally. Export a backup regularly, especially before changing phones or clearing browser data.</div>
+  <div class="controls"><button onclick="exportData()">Export backup</button><label class="secondary" style="padding:10px 12px;border-radius:12px;cursor:pointer">Import backup<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="ghost" onclick="resetData()">Reset data</button></div>
+ </div>
+</section>
+<footer>Personal study tool · Offline-ready after installation · GATE BT 2028</footer>
+</div>
+<nav><div class="navin">
+<button id="nav-home" class="active" onclick="showView('home')">⌂<br>Today</button>
+<button id="nav-plan" onclick="showView('plan')">▦<br>365 days</button>
+<button id="nav-progress" onclick="showView('progress')">◔<br>Progress</button>
+<button id="nav-errors" onclick="showView('errors')">✎<br>Error log</button>
+</div></nav>
+
+<div id="dayModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:18px">
+ <div style="max-width:650px;margin:30px auto;background:#14231e;border:1px solid #345243;border-radius:20px;padding:18px">
+  <div class="row"><span class="pill" id="modalDay">DAY</span><button class="secondary smallbtn" onclick="closeDay()">Close</button></div>
+  <div class="date" id="modalDate" style="margin-top:12px"></div><h2 id="modalTopic" style="font-size:22px;margin:6px 0"></h2><div class="muted" id="modalPhase" style="font-size:12px"></div>
+  <div id="modalTasks" style="margin-top:12px"></div>
+  <div class="controls" style="margin-top:16px"><button class="secondary" onclick="changeDay(-1)">← Previous</button><button onclick="changeDay(1)">Next day →</button></div>
+ </div>
+</div>
+<script>
+const PLAN = [{"day": 1, "date": "2027-01-01", "phase": "Foundation: chemistry", "topic": "Atoms, elements, compounds and symbols", "learn": "Learn: Atoms, elements, compounds and symbols. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 2, "date": "2027-01-02", "phase": "Foundation: chemistry", "topic": "Protons, neutrons, electrons; atomic number and mass", "learn": "Learn: Protons, neutrons, electrons; atomic number and mass. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 3, "date": "2027-01-03", "phase": "Foundation: chemistry", "topic": "Ions, valency and chemical bonding", "learn": "Learn: Ions, valency and chemical bonding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 4, "date": "2027-01-04", "phase": "Foundation: chemistry", "topic": "Writing and balancing simple chemical equations", "learn": "Learn: Writing and balancing simple chemical equations. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 5, "date": "2027-01-05", "phase": "Foundation: chemistry", "topic": "Moles, molar mass and concentration", "learn": "Learn: Moles, molar mass and concentration. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 6, "date": "2027-01-06", "phase": "Foundation: chemistry", "topic": "Acids, bases, pH and buffers", "learn": "Learn: Acids, bases, pH and buffers. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 7, "date": "2027-01-07", "phase": "Foundation: chemistry", "topic": "Weekly test + revision: Foundation: chemistry", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 8, "date": "2027-01-08", "phase": "Foundation: biology + maths", "topic": "Water, polarity and hydrogen bonds", "learn": "Learn: Water, polarity and hydrogen bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 9, "date": "2027-01-09", "phase": "Foundation: biology + maths", "topic": "Cell basics: prokaryote vs eukaryote", "learn": "Learn: Cell basics: prokaryote vs eukaryote. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 10, "date": "2027-01-10", "phase": "Foundation: biology + maths", "topic": "Organelles and their functions", "learn": "Learn: Organelles and their functions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 11, "date": "2027-01-11", "phase": "Foundation: biology + maths", "topic": "Scientific notation, units and conversions", "learn": "Learn: Scientific notation, units and conversions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 12, "date": "2027-01-12", "phase": "Foundation: biology + maths", "topic": "Ratios, percentages and logarithms", "learn": "Learn: Ratios, percentages and logarithms. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 13, "date": "2027-01-13", "phase": "Foundation: biology + maths", "topic": "Graphs, variables and experimental controls", "learn": "Learn: Graphs, variables and experimental controls. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 14, "date": "2027-01-14", "phase": "Foundation: biology + maths", "topic": "Weekly test + revision: Foundation: biology + maths", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 15, "date": "2027-01-15", "phase": "Biomolecules I", "topic": "Carbohydrates: monosaccharides and bonds", "learn": "Learn: Carbohydrates: monosaccharides and bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 16, "date": "2027-01-16", "phase": "Biomolecules I", "topic": "Disaccharides and polysaccharides", "learn": "Learn: Disaccharides and polysaccharides. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 17, "date": "2027-01-17", "phase": "Biomolecules I", "topic": "Lipids: fatty acids, triglycerides and phospholipids", "learn": "Learn: Lipids: fatty acids, triglycerides and phospholipids. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 18, "date": "2027-01-18", "phase": "Biomolecules I", "topic": "Amino acids: structure and properties", "learn": "Learn: Amino acids: structure and properties. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 19, "date": "2027-01-19", "phase": "Biomolecules I", "topic": "Protein structure: primary to quaternary", "learn": "Learn: Protein structure: primary to quaternary. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 20, "date": "2027-01-20", "phase": "Biomolecules I", "topic": "Nucleotides, DNA and RNA structure", "learn": "Learn: Nucleotides, DNA and RNA structure. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 21, "date": "2027-01-21", "phase": "Biomolecules I", "topic": "Weekly test + revision: Biomolecules I", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 22, "date": "2027-01-22", "phase": "Biomolecules II", "topic": "Protein folding, denaturation and misfolding", "learn": "Learn: Protein folding, denaturation and misfolding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 23, "date": "2027-01-23", "phase": "<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Personal offline-first GATE Biotechnology preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>GATE BT Mission 2028</title>
+<style>
+:root{--bg:#0b1512;--panel:#14231e;--panel2:#1b3028;--text:#f1f6f2;--muted:#a9b9af;--green:#72d6a0;--line:#2b4539;--gold:#f3ca75;--red:#ff9b91}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f 0,#0b1512 280px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1c4433,#183026);border:1px solid #315c45;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b8e9cb;font-weight:800;text-transform:uppercase}.hero h1{font-size:26px;line-height:1.12;margin:8px 0}.hero p{color:#d2e5d8;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:16px;margin:5px 0 8px}
+.progress{height:8px;background:#263b31;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.task label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.task input{width:20px;height:20px;accent-color:#72d6a0;flex:0 0 auto;margin-top:1px}
+.task small{display:block;color:var(--muted);font-size:12px;margin:5px 0 0 30px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#092016;font-weight:800;cursor:pointer}
+button.secondary{background:#263d32;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{background:#20362c;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+textarea,input[type=text],input[type=number]{width:100%;background:#0e1b16;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1a15ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navin button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px}.navin button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}.daytitle{font-size:21px;line-height:1.2}.date{color:var(--muted);font-size:12px}
+.note{background:#302a19;border:1px solid #63522c;color:#f6dfaa;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}
+.smallbtn{padding:8px 10px;font-size:12px}.listitem{border-top:1px solid var(--line);padding:10px 0}.listitem:first-child{border-top:0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">🧬 GATE BT Mission</div><div class="sub">Your personal preparation command centre</div></div><div class="pill">2028 TARGET</div></header>
+
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">Your mission · 2027</div><h1>One focused day at a time.</h1><p>Learn the concept. Solve questions. Recall without notes. Improve from every mistake.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="doneCount">0</div><div class="lab">Days completed</div></div>
+  <div class="stat"><div class="num" id="streakCount">0</div><div class="lab">Current streak</div></div>
+  <div class="stat"><div class="num" id="percentCount">0%</div><div class="lab">Year progress</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's mission</h2><span class="date" id="todayDate"></span></div>
+  <div class="daytitle" id="todayTopic">Loading…</div><div class="muted" id="todayPhase" style="font-size:12px;margin-top:5px"></div>
+  <div class="progress"><div class="bar" id="todayBar"></div></div>
+  <div class="muted" id="todayStatus" style="font-size:12px">0 of 3 tasks completed</div>
+  <div class="controls" style="margin-top:13px"><button onclick="openDay(todayIndex())">Open today's tasks</button><button class="secondary" onclick="showView('plan')">View 365 days</button></div>
+ </div>
+ <div class="card"><h2>Daily 2-hour structure</h2>
+  <div class="listitem"><b>45 min · Concept learning</b><div class="muted">Understand one topic; make a concise note.</div></div>
+  <div class="listitem"><b>35 min · Question practice</b><div class="muted">Solve 10–15 questions or 5–8 numericals.</div></div>
+  <div class="listitem"><b>20 min · Active recall</b><div class="muted">Close notes and explain the concept.</div></div>
+  <div class="listitem"><b>20 min · Error log + revision</b><div class="muted">Record mistakes and revisit weak points.</div></div>
+ </div>
+ <div class="note">Busy clinic day? Do the minimum: 20 minutes of recall + 10 questions. Keep the habit alive; catch up thoughtfully rather than doubling the next day.</div>
+</section>
+
+<section id="plan" class="view">
+ <div class="card"><h2>365-day study plan</h2><div class="muted" style="font-size:12px;margin-bottom:12px">Choose a day to open its tasks. Completed tasks are saved on this device.</div>
+  <div class="controls"><select id="monthSelect" onchange="renderPlan()"></select><select id="phaseSelect" onchange="renderPlan()"><option value="">All phases</option></select></div>
+  <div id="planList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="card"><h2>Your progress</h2><div class="row"><span class="muted">Completed days</span><b id="progressDays">0 / 365</b></div><div class="progress"><div class="bar" id="overallBar"></div></div><div class="muted" id="progressText" style="font-size:12px"></div></div>
+ <div class="card"><h2>Record a test score</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Track topic tests and mocks. Record your score and what needs work.</div>
+  <input id="testName" type="text" placeholder="Test name (e.g. Biochemistry weekly test)">
+  <div class="controls" style="margin-top:8px"><input id="testScore" type="number" min="0" placeholder="Score" style="width:100px"><input id="testOutOf" type="number" min="1" placeholder="Out of" style="width:100px"><button onclick="addTest()">Save score</button></div>
+  <div id="testList" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><h2>Study consistency</h2><div id="monthlyStats" class="muted" style="font-size:13px"></div></div>
+</section>
+
+<section id="errors" class="view">
+ <div class="card"><h2>Error notebook</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Every mistake is a clue. Record the question, why you missed it, and the correction.</div>
+  <input id="errTopic" type="text" placeholder="Topic">
+  <select id="errType" style="width:100%;margin-top:8px"><option>Concept gap</option><option>Formula gap</option><option>Calculation error</option><option>Misread question</option><option>Guessed answer</option><option>Time pressure</option></select>
+  <textarea id="errNote" rows="3" placeholder="What went wrong? What is the correct idea?" style="margin-top:8px"></textarea>
+  <button onclick="addError()" style="margin-top:8px">Add to error notebook</button>
+  <div id="errorList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><h2>Backup your data</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Your progress is stored locally. Export a backup regularly, especially before changing phones or clearing browser data.</div>
+  <div class="controls"><button onclick="exportData()">Export backup</button><label class="secondary" style="padding:10px 12px;border-radius:12px;cursor:pointer">Import backup<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="ghost" onclick="resetData()">Reset data</button></div>
+ </div>
+</section>
+<footer>Personal study tool · Offline-ready after installation · GATE BT 2028</footer>
+</div>
+<nav><div class="navin">
+<button id="nav-home" class="active" onclick="showView('home')">⌂<br>Today</button>
+<button id="nav-plan" onclick="showView('plan')">▦<br>365 days</button>
+<button id="nav-progress" onclick="showView('progress')">◔<br>Progress</button>
+<button id="nav-errors" onclick="showView('errors')">✎<br>Error log</button>
+</div></nav>
+
+<div id="dayModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:18px">
+ <div style="max-width:650px;margin:30px auto;background:#14231e;border:1px solid #345243;border-radius:20px;padding:18px">
+  <div class="row"><span class="pill" id="modalDay">DAY</span><button class="secondary smallbtn" onclick="closeDay()">Close</button></div>
+  <div class="date" id="modalDate" style="margin-top:12px"></div><h2 id="modalTopic" style="font-size:22px;margin:6px 0"></h2><div class="muted" id="modalPhase" style="font-size:12px"></div>
+  <div id="modalTasks" style="margin-top:12px"></div>
+  <div class="controls" style="margin-top:16px"><button class="secondary" onclick="changeDay(-1)">← Previous</button><button onclick="changeDay(1)">Next day →</button></div>
+ </div>
+</div>
+<script>
+const PLAN = [{"day": 1, "date": "2027-01-01", "phase": "Foundation: chemistry", "topic": "Atoms, elements, compounds and symbols", "learn": "Learn: Atoms, elements, compounds and symbols. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 2, "date": "2027-01-02", "phase": "Foundation: chemistry", "topic": "Protons, neutrons, electrons; atomic number and mass", "learn": "Learn: Protons, neutrons, electrons; atomic number and mass. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 3, "date": "2027-01-03", "phase": "Foundation: chemistry", "topic": "Ions, valency and chemical bonding", "learn": "Learn: Ions, valency and chemical bonding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 4, "date": "2027-01-04", "phase": "Foundation: chemistry", "topic": "Writing and balancing simple chemical equations", "learn": "Learn: Writing and balancing simple chemical equations. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 5, "date": "2027-01-05", "phase": "Foundation: chemistry", "topic": "Moles, molar mass and concentration", "learn": "Learn: Moles, molar mass and concentration. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 6, "date": "2027-01-06", "phase": "Foundation: chemistry", "topic": "Acids, bases, pH and buffers", "learn": "Learn: Acids, bases, pH and buffers. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 7, "date": "2027-01-07", "phase": "Foundation: chemistry", "topic": "Weekly test + revision: Foundation: chemistry", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 8, "date": "2027-01-08", "phase": "Foundation: biology + maths", "topic": "Water, polarity and hydrogen bonds", "learn": "Learn: Water, polarity and hydrogen bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 9, "date": "2027-01-09", "phase": "Foundation: biology + maths", "topic": "Cell basics: prokaryote vs eukaryote", "learn": "Learn: Cell basics: prokaryote vs eukaryote. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 10, "date": "2027-01-10", "phase": "Foundation: biology + maths", "topic": "Organelles and their functions", "learn": "Learn: Organelles and their functions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 11, "date": "2027-01-11", "phase": "Foundation: biology + maths", "topic": "Scientific notation, units and conversions", "learn": "Learn: Scientific notation, units and conversions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 12, "date": "2027-01-12", "phase": "Foundation: biology + maths", "topic": "Ratios, percentages and logarithms", "learn": "Learn: Ratios, percentages and logarithms. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 13, "date": "2027-01-13", "phase": "Foundation: biology + maths", "topic": "Graphs, variables and experimental controls", "learn": "Learn: Graphs, variables and experimental controls. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 14, "date": "2027-01-14", "phase": "Foundation: biology + maths", "topic": "Weekly test + revision: Foundation: biology + maths", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 15, "date": "2027-01-15", "phase": "Biomolecules I", "topic": "Carbohydrates: monosaccharides and bonds", "learn": "Learn: Carbohydrates: monosaccharides and bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 16, "date": "2027-01-16", "phase": "Biomolecules I", "topic": "Disaccharides and polysaccharides", "learn": "Learn: Disaccharides and polysaccharides. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 17, "date": "2027-01-17", "phase": "Biomolecules I", "topic": "Lipids: fatty acids, triglycerides and phospholipids", "learn": "Learn: Lipids: fatty acids, triglycerides and phospholipids. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 18, "date": "2027-01-18", "phase": "Biomolecules I", "topic": "Amino acids: structure and properties", "learn": "Learn: Amino acids: structure and properties. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 19, "date": "2027-01-19", "phase": "Biomolecules I", "topic": "Protein structure: primary to quaternary", "learn": "Learn: Protein structure: primary to quaternary. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 20, "date": "2027-01-20", "phase": "Biomolecules I", "topic": "Nucleotides, DNA and RNA structure", "learn": "Learn: Nucleotides, DNA and RNA structure. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 21, "date": "2027-01-21", "phase": "Biomolecules I", "topic": "Weekly test + revision: Biomolecules I", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 22, "date": "2027-01-22", "phase": "Biomolecules II", "topic": "Protein folding, denaturation and misfolding", "learn": "Learn: Protein folding, denaturation and misfolding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 23, "date": "2027-01-23", "phase": "<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10251f">
+<meta name="description" content="Personal offline-first GATE Biotechnology preparation tracker">
+<link rel="manifest" href="manifest.json">
+<title>GATE BT Mission 2028</title>
+<style>
+:root{--bg:#0b1512;--panel:#14231e;--panel2:#1b3028;--text:#f1f6f2;--muted:#a9b9af;--green:#72d6a0;--line:#2b4539;--gold:#f3ca75;--red:#ff9b91}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#10251f 0,#0b1512 280px);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.app{max-width:760px;margin:auto;padding:18px 16px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 20px}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}.sub{color:var(--muted);font-size:12px;margin-top:3px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--green);font-size:12px;font-weight:700}
+.hero{background:linear-gradient(135deg,#1c4433,#183026);border:1px solid #315c45;border-radius:22px;padding:20px;margin-bottom:14px}
+.eyebrow{font-size:11px;letter-spacing:1.2px;color:#b8e9cb;font-weight:800;text-transform:uppercase}.hero h1{font-size:26px;line-height:1.12;margin:8px 0}.hero p{color:#d2e5d8;margin:0;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}.num{font-size:23px;font-weight:800}.lab{font-size:11px;color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted{color:var(--muted)}h2{font-size:17px;margin:0 0 12px}h3{font-size:16px;margin:5px 0 8px}
+.progress{height:8px;background:#263b31;border-radius:20px;overflow:hidden;margin:10px 0}.bar{height:100%;width:0;background:var(--green);border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid var(--line)}.task:first-of-type{border-top:0}.task label{display:flex;gap:10px;align-items:flex-start;line-height:1.4}.task input{width:20px;height:20px;accent-color:#72d6a0;flex:0 0 auto;margin-top:1px}
+.task small{display:block;color:var(--muted);font-size:12px;margin:5px 0 0 30px}
+button,select,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:#092016;font-weight:800;cursor:pointer}
+button.secondary{background:#263d32;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}select{background:#20362c;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
+textarea,input[type=text],input[type=number]{width:100%;background:#0e1b16;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d1a15ee;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.navin{width:min(760px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.navin button{background:transparent;color:var(--muted);font-size:11px;padding:7px 2px}.navin button.active{color:var(--green)}
+.view{display:none}.view.active{display:block}.daytitle{font-size:21px;line-height:1.2}.date{color:var(--muted);font-size:12px}
+.note{background:#302a19;border:1px solid #63522c;color:#f6dfaa;padding:12px;border-radius:13px;font-size:12px;line-height:1.45}
+.smallbtn{padding:8px 10px;font-size:12px}.listitem{border-top:1px solid var(--line);padding:10px 0}.listitem:first-child{border-top:0}
+footer{font-size:11px;color:var(--muted);text-align:center;padding:18px 4px}
+@media(min-width:600px){.app{padding-top:28px}.hero{padding:26px}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div><div class="brand">🧬 GATE BT Mission</div><div class="sub">Your personal preparation command centre</div></div><div class="pill">2028 TARGET</div></header>
+
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">Your mission · 2027</div><h1>One focused day at a time.</h1><p>Learn the concept. Solve questions. Recall without notes. Improve from every mistake.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="num" id="doneCount">0</div><div class="lab">Days completed</div></div>
+  <div class="stat"><div class="num" id="streakCount">0</div><div class="lab">Current streak</div></div>
+  <div class="stat"><div class="num" id="percentCount">0%</div><div class="lab">Year progress</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Today's mission</h2><span class="date" id="todayDate"></span></div>
+  <div class="daytitle" id="todayTopic">Loading…</div><div class="muted" id="todayPhase" style="font-size:12px;margin-top:5px"></div>
+  <div class="progress"><div class="bar" id="todayBar"></div></div>
+  <div class="muted" id="todayStatus" style="font-size:12px">0 of 3 tasks completed</div>
+  <div class="controls" style="margin-top:13px"><button onclick="openDay(todayIndex())">Open today's tasks</button><button class="secondary" onclick="showView('plan')">View 365 days</button></div>
+ </div>
+ <div class="card"><h2>Daily 2-hour structure</h2>
+  <div class="listitem"><b>45 min · Concept learning</b><div class="muted">Understand one topic; make a concise note.</div></div>
+  <div class="listitem"><b>35 min · Question practice</b><div class="muted">Solve 10–15 questions or 5–8 numericals.</div></div>
+  <div class="listitem"><b>20 min · Active recall</b><div class="muted">Close notes and explain the concept.</div></div>
+  <div class="listitem"><b>20 min · Error log + revision</b><div class="muted">Record mistakes and revisit weak points.</div></div>
+ </div>
+ <div class="note">Busy clinic day? Do the minimum: 20 minutes of recall + 10 questions. Keep the habit alive; catch up thoughtfully rather than doubling the next day.</div>
+</section>
+
+<section id="plan" class="view">
+ <div class="card"><h2>365-day study plan</h2><div class="muted" style="font-size:12px;margin-bottom:12px">Choose a day to open its tasks. Completed tasks are saved on this device.</div>
+  <div class="controls"><select id="monthSelect" onchange="renderPlan()"></select><select id="phaseSelect" onchange="renderPlan()"><option value="">All phases</option></select></div>
+  <div id="planList" style="margin-top:10px"></div>
+ </div>
+</section>
+
+<section id="progress" class="view">
+ <div class="card"><h2>Your progress</h2><div class="row"><span class="muted">Completed days</span><b id="progressDays">0 / 365</b></div><div class="progress"><div class="bar" id="overallBar"></div></div><div class="muted" id="progressText" style="font-size:12px"></div></div>
+ <div class="card"><h2>Record a test score</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Track topic tests and mocks. Record your score and what needs work.</div>
+  <input id="testName" type="text" placeholder="Test name (e.g. Biochemistry weekly test)">
+  <div class="controls" style="margin-top:8px"><input id="testScore" type="number" min="0" placeholder="Score" style="width:100px"><input id="testOutOf" type="number" min="1" placeholder="Out of" style="width:100px"><button onclick="addTest()">Save score</button></div>
+  <div id="testList" style="margin-top:10px"></div>
+ </div>
+ <div class="card"><h2>Study consistency</h2><div id="monthlyStats" class="muted" style="font-size:13px"></div></div>
+</section>
+
+<section id="errors" class="view">
+ <div class="card"><h2>Error notebook</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Every mistake is a clue. Record the question, why you missed it, and the correction.</div>
+  <input id="errTopic" type="text" placeholder="Topic">
+  <select id="errType" style="width:100%;margin-top:8px"><option>Concept gap</option><option>Formula gap</option><option>Calculation error</option><option>Misread question</option><option>Guessed answer</option><option>Time pressure</option></select>
+  <textarea id="errNote" rows="3" placeholder="What went wrong? What is the correct idea?" style="margin-top:8px"></textarea>
+  <button onclick="addError()" style="margin-top:8px">Add to error notebook</button>
+  <div id="errorList" style="margin-top:12px"></div>
+ </div>
+ <div class="card"><h2>Backup your data</h2><div class="muted" style="font-size:12px;margin-bottom:10px">Your progress is stored locally. Export a backup regularly, especially before changing phones or clearing browser data.</div>
+  <div class="controls"><button onclick="exportData()">Export backup</button><label class="secondary" style="padding:10px 12px;border-radius:12px;cursor:pointer">Import backup<input type="file" accept="application/json" onchange="importData(event)" hidden></label><button class="ghost" onclick="resetData()">Reset data</button></div>
+ </div>
+</section>
+<footer>Personal study tool · Offline-ready after installation · GATE BT 2028</footer>
+</div>
+<nav><div class="navin">
+<button id="nav-home" class="active" onclick="showView('home')">⌂<br>Today</button>
+<button id="nav-plan" onclick="showView('plan')">▦<br>365 days</button>
+<button id="nav-progress" onclick="showView('progress')">◔<br>Progress</button>
+<button id="nav-errors" onclick="showView('errors')">✎<br>Error log</button>
+</div></nav>
+
+<div id="dayModal" style="display:none;position:fixed;inset:0;background:#000b;z-index:10;overflow:auto;padding:18px">
+ <div style="max-width:650px;margin:30px auto;background:#14231e;border:1px solid #345243;border-radius:20px;padding:18px">
+  <div class="row"><span class="pill" id="modalDay">DAY</span><button class="secondary smallbtn" onclick="closeDay()">Close</button></div>
+  <div class="date" id="modalDate" style="margin-top:12px"></div><h2 id="modalTopic" style="font-size:22px;margin:6px 0"></h2><div class="muted" id="modalPhase" style="font-size:12px"></div>
+  <div id="modalTasks" style="margin-top:12px"></div>
+  <div class="controls" style="margin-top:16px"><button class="secondary" onclick="changeDay(-1)">← Previous</button><button onclick="changeDay(1)">Next day →</button></div>
+ </div>
+</div>
+<script>
+const PLAN = [{"day": 1, "date": "2027-01-01", "phase": "Foundation: chemistry", "topic": "Atoms, elements, compounds and symbols", "learn": "Learn: Atoms, elements, compounds and symbols. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 2, "date": "2027-01-02", "phase": "Foundation: chemistry", "topic": "Protons, neutrons, electrons; atomic number and mass", "learn": "Learn: Protons, neutrons, electrons; atomic number and mass. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 3, "date": "2027-01-03", "phase": "Foundation: chemistry", "topic": "Ions, valency and chemical bonding", "learn": "Learn: Ions, valency and chemical bonding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 4, "date": "2027-01-04", "phase": "Foundation: chemistry", "topic": "Writing and balancing simple chemical equations", "learn": "Learn: Writing and balancing simple chemical equations. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 5, "date": "2027-01-05", "phase": "Foundation: chemistry", "topic": "Moles, molar mass and concentration", "learn": "Learn: Moles, molar mass and concentration. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 6, "date": "2027-01-06", "phase": "Foundation: chemistry", "topic": "Acids, bases, pH and buffers", "learn": "Learn: Acids, bases, pH and buffers. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 7, "date": "2027-01-07", "phase": "Foundation: chemistry", "topic": "Weekly test + revision: Foundation: chemistry", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 8, "date": "2027-01-08", "phase": "Foundation: biology + maths", "topic": "Water, polarity and hydrogen bonds", "learn": "Learn: Water, polarity and hydrogen bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 9, "date": "2027-01-09", "phase": "Foundation: biology + maths", "topic": "Cell basics: prokaryote vs eukaryote", "learn": "Learn: Cell basics: prokaryote vs eukaryote. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 10, "date": "2027-01-10", "phase": "Foundation: biology + maths", "topic": "Organelles and their functions", "learn": "Learn: Organelles and their functions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 11, "date": "2027-01-11", "phase": "Foundation: biology + maths", "topic": "Scientific notation, units and conversions", "learn": "Learn: Scientific notation, units and conversions. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 12, "date": "2027-01-12", "phase": "Foundation: biology + maths", "topic": "Ratios, percentages and logarithms", "learn": "Learn: Ratios, percentages and logarithms. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 13, "date": "2027-01-13", "phase": "Foundation: biology + maths", "topic": "Graphs, variables and experimental controls", "learn": "Learn: Graphs, variables and experimental controls. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 14, "date": "2027-01-14", "phase": "Foundation: biology + maths", "topic": "Weekly test + revision: Foundation: biology + maths", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 15, "date": "2027-01-15", "phase": "Biomolecules I", "topic": "Carbohydrates: monosaccharides and bonds", "learn": "Learn: Carbohydrates: monosaccharides and bonds. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 16, "date": "2027-01-16", "phase": "Biomolecules I", "topic": "Disaccharides and polysaccharides", "learn": "Learn: Disaccharides and polysaccharides. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 17, "date": "2027-01-17", "phase": "Biomolecules I", "topic": "Lipids: fatty acids, triglycerides and phospholipids", "learn": "Learn: Lipids: fatty acids, triglycerides and phospholipids. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 18, "date": "2027-01-18", "phase": "Biomolecules I", "topic": "Amino acids: structure and properties", "learn": "Learn: Amino acids: structure and properties. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 19, "date": "2027-01-19", "phase": "Biomolecules I", "topic": "Protein structure: primary to quaternary", "learn": "Learn: Protein structure: primary to quaternary. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 20, "date": "2027-01-20", "phase": "Biomolecules I", "topic": "Nucleotides, DNA and RNA structure", "learn": "Learn: Nucleotides, DNA and RNA structure. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 21, "date": "2027-01-21", "phase": "Biomolecules I", "topic": "Weekly test + revision: Biomolecules I", "learn": "Revise all 6 daily topics from memory; redraw pathways/diagrams and review flashcards.", "practice": "Take a 45–60 minute timed weekly test (20–30 questions); analyse every wrong/guessed answer.", "recall": "Update error log; list the 3 weakest subtopics and schedule them into next week's revision."}, {"day": 22, "date": "2027-01-22", "phase": "Biomolecules II", "topic": "Protein folding, denaturation and misfolding", "learn": "Learn: Protein folding, denaturation and misfolding. Make a one-page concept note; draw/derive the key mechanism or formula.", "practice": "Solve 10–15 topic questions (or 5–8 numericals). Mark every guess and error.", "recall": "Close notes and explain the topic aloud in 5 minutes; add 3 flashcards."}, {"day": 23, "date": "2027-01-23", "phase": "<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
